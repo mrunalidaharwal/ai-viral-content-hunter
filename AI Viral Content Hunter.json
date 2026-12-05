@@ -1,0 +1,431 @@
+{
+  "name": "AI Viral Content Hunter",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ac660bbe-63de-4ba1-b0ca-6a358bf0a68b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=AI+marketing+OR+digital+marketing&hl=en-IN&gl=IN&ceid=IN:en",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3f367c10-8591-4270-a2a2-da1d8fcda306",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "url": "https://www.marktechpost.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "61af6a50-a965-441f-8823-ec0014bae950",
+      "name": "RSS Read1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "64fc2036-d47c-4bf2-addc-89f073d69223",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c0a9bbe2-4617-4766-89e1-3c59fe147c27",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "6812d1fd-148e-40e1-a211-e683cabf187b",
+      "name": "Limit1"
+    },
+    {
+      "parameters": {
+        "maxItems": 2
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "41caaf90-3a52-4ca4-8619-de130385b4d3",
+      "name": "Limit2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Return ONLY valid JSON in this exact structure:\n\n{\n  \"trending_topic\": \"\",\n  \"source\": \"\",\n  \"content_idea\": \"\",\n  \"hook\": \"\",\n  \"instagram_caption\": \"\",\n  \"youtube_title\": \"\",\n  \"tiktok_scripts\": \"\",\n  \"linkedin_post\": \"\",\n  \"viral_score\": \"\",\n  \"priority_score\": \"\"\n}\n\nDo not include Markdown code fences or additional text.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are an expert Viral Content Strategist specializing in Digital Marketing, Artificial Intelligence, Business Growth, and Social Media.\n\nAnalyze the provided news article and generate:\n\n1. A catchy viral headline.\n2. A short summary.\n3. Why this topic is trending.\n4. Three engaging social media hooks.\n5. Five relevant hashtags.\n6. One creative content idea.\n\nMake the output professional, engaging, and actionable."
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "message": "={{ $json.contentSnippet || $json.description || $json[\"content:encodedSnippet\"] || $json.title }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        816,
+        176
+      ],
+      "id": "ee15f197-8172-44c4-b18b-84fb1226c015",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        880,
+        320
+      ],
+      "id": "6792d63f-4e3d-4d51-9371-375b17493757",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "nobzeSdKMtCh7LZf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1fCSvblDQs7wm32lB99StjAgEPQq9DWwkk1ypQGNpdYo",
+          "mode": "list",
+          "cachedResultName": "Ai Viral Content",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fCSvblDQs7wm32lB99StjAgEPQq9DWwkk1ypQGNpdYo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "=gid=0",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Trending Topic": "={{ $json.trending_topic }}",
+            "Source": "=\t{{ $json.source }}",
+            "Content idea": "=\t{{ $json.content_idea }}",
+            "Hook": "={{ $json.hook }}",
+            "Instagram Caption ": "={{ $json.instagram_caption }}",
+            "Youtube Tittle": "={{ $json.youtube_title }}",
+            "Tiktok Scripts": "={{ $json.tiktok_scripts }}",
+            "Linkedln Post": "={{ $json.linkedin_post }}",
+            "Priority Score": "={{ $json.priority_score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Trending Topic",
+              "displayName": "Trending Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Content idea",
+              "displayName": "Content idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Hook",
+              "displayName": "Hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Instagram Caption ",
+              "displayName": "Instagram Caption ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Youtube Tittle",
+              "displayName": "Youtube Tittle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Tiktok Scripts",
+              "displayName": "Tiktok Scripts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedln Post",
+              "displayName": "Linkedln Post",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority Score",
+              "displayName": "Priority Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1744,
+        240
+      ],
+      "id": "c807ae23-52fe-47d0-9b76-464f159a47ca",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AaFpQ5jdFuw1d8IJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const raw = item.json.text;\n\n  if (!raw) {\n    throw new Error(\"Basic LLM Chain text output not found\");\n  }\n\n  const cleaned = raw\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  const parsed = JSON.parse(cleaned);\n\n  return {\n    json: parsed\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1312,
+        320
+      ],
+      "id": "e41d8bc8-0108-4494-8786-9c530d845077",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit1": {
+      "main": [
+        [
+          {
+            "node": "RSS Read1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Limit2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit2": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6b596ade-7fb5-40b1-9303-9c3bb6d7d872",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9cd21d0614a945849c8caa3c6ca8700f1416d25b406ed48133734254fe02316d"
+  },
+  "nodeGroups": [],
+  "id": "69IB0zBRl46yyAFW",
+  "tags": []
+}
